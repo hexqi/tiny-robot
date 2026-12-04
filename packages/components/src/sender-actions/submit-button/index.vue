@@ -5,6 +5,8 @@ import { useSenderContext } from '../../sender/context'
 import { IconSend, IconStop } from '@opentiny/tiny-robot-svgs'
 import { normalizeTooltipContent } from '../utils/tooltip'
 
+defineOptions({ name: 'TrSubmitButton' })
+
 const { canSubmit, loading, defaultActions, submit, cancel, stopText } = useSenderContext()
 
 const isDisabled = computed(() => {
