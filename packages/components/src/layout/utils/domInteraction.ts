@@ -21,11 +21,12 @@ function restoreStyle(style: CSSStyleDeclaration, property: string, snapshot: In
 
 export function lockBodyDragInteraction(body: HTMLElement, cursor: string): () => void {
   const style = body.style
+  const userSelectProperty = 'userSelect' in style ? 'user-select' : '-webkit-user-select'
   const previousCursor = captureStyle(style, 'cursor')
-  const previousUserSelect = captureStyle(style, 'user-select')
+  const previousUserSelect = captureStyle(style, userSelectProperty)
 
   style.setProperty('cursor', cursor, 'important')
-  style.setProperty('user-select', 'none', 'important')
+  style.setProperty(userSelectProperty, 'none', 'important')
 
   let released = false
 
@@ -36,6 +37,6 @@ export function lockBodyDragInteraction(body: HTMLElement, cursor: string): () =
 
     released = true
     restoreStyle(style, 'cursor', previousCursor)
-    restoreStyle(style, 'user-select', previousUserSelect)
+    restoreStyle(style, userSelectProperty, previousUserSelect)
   }
 }

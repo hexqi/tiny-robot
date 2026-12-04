@@ -38,19 +38,25 @@ test.describe('Layout 组件测试 - Main Scrollbar', () => {
 
     const startX = box.x + box.width / 2
     const startY = box.y + box.height / 2
+    const readBodyStyle = () =>
+      layout.page.evaluate(() => {
+        const style = getComputedStyle(document.body)
+        return {
+          cursor: style.cursor,
+          userSelect: style.getPropertyValue('user-select') || style.getPropertyValue('-webkit-user-select'),
+          inlineStyle: document.body.style.cssText,
+        }
+      })
+    const before = await readBodyStyle()
 
     await layout.page.mouse.move(startX, startY)
     await layout.page.mouse.down()
 
-    await expect
-      .poll(async () => layout.page.evaluate(() => `${document.body.style.cursor}|${document.body.style.userSelect}`))
-      .toBe('grabbing|none')
+    await expect.poll(readBodyStyle).toMatchObject({ cursor: 'grabbing', userSelect: 'none' })
 
     await layout.page.mouse.up()
 
-    await expect
-      .poll(async () => layout.page.evaluate(() => `${document.body.style.cursor}|${document.body.style.userSelect}`))
-      .toBe('|')
+    await expect.poll(readBodyStyle).toEqual(before)
   })
 
   test('内容追加后 - metrics 应同步更新', async ({ layout }) => {
