@@ -4,9 +4,9 @@ on:
   workflow_call:
 
 jobs:
-  test-job:
-    name: e2e-test
-    runs-on: ubuntu-latest
+  browser-job:
+    name: browser-tests
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -29,12 +29,12 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ steps.pnpm-cache.outputs.pnpm_cache_dir }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml') }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
-        run: pnpm i --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Download build artifacts
         uses: actions/download-artifact@v7
@@ -42,10 +42,9 @@ jobs:
           name: build-${{ github.event.pull_request.head.sha || github.sha }}
           path: .
 
-      - name: Install Playwright Browser
-        run: |
-          cd packages/test
-          npx playwright install --with-deps chromium
+      - name: Install Playwright browsers
+        working-directory: packages/test
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
 
       - name: Run Playwright E2E Tests
         run: pnpm -F tiny-robot-test test:e2e
@@ -53,6 +52,16 @@ jobs:
       - name: Run Playwright Component Tests
         if: ${{ !cancelled() }}
         run: pnpm -F tiny-robot-test test:ct
+
+      - name: Run browser compatibility smoke tests
+        if: ${{ !cancelled() }}
+        working-directory: packages/test
+        run: pnpm exec playwright test -c playwright-cross-browser.config.ts
+
+      - name: Run published-package consumer tests
+        if: ${{ !cancelled() }}
+        working-directory: packages/test
+        run: pnpm exec playwright test -c playwright-consumer.config.ts
 
       - name: Upload Playwright Test Report
         uses: actions/upload-artifact@v6
@@ -62,4 +71,52 @@ jobs:
           path: |
             packages/test/playwright-report/
             packages/test/component/playwright-report/
+            packages/test/cross-browser/playwright-report/
+            packages/test/package-consumer/playwright-report/
           retention-days: 13
+
+  visual-job:
+    name: visual-tests
+    runs-on: ubuntu-24.04
+    # Playwright v1.62.0 Noble, also used to generate the Linux screenshots.
+    container: mcr.microsoft.com/playwright@sha256:baed2032d533817f3dbe6425de795788430ba345e819a1201337009ba17c9d07
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v7
+        with:
+          name: build-${{ github.event.pull_request.head.sha || github.sha }}
+          path: .
+      - name: Compare committed screenshots
+        working-directory: packages/test
+        run: pnpm exec playwright test -c playwright-visual.config.ts --update-snapshots=none
+      - name: Upload visual reports and differences
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: visual-report-${{ github.sha }}
+          path: |
+            packages/test/visual/playwright-report/
+            packages/test/visual/test-results/
+          retention-days: 13
+
+  test-job:
+    # Keep the existing required-check name while making all test suites mandatory.
+    name: e2e-test
+    needs: [browser-job, visual-job]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require browser and visual suites
+        env:
+          BROWSER_RESULT: ${{ needs.browser-job.result }}
+          VISUAL_RESULT: ${{ needs.visual-job.result }}
+        run: |
+          printf 'Browser tests: %s\nVisual tests: %s\n' "$BROWSER_RESULT" "$VISUAL_RESULT"
+          test "$BROWSER_RESULT" = success && test "$VISUAL_RESULT" = success
