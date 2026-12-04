@@ -33,12 +33,12 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ${{ steps.pnpm-cache.outputs.pnpm_cache_dir }}
-          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/package.json', 'pnpm-workspace.yaml') }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
           restore-keys: |
             ${{ runner.os }}-pnpm-store-
 
       - name: Install dependencies
-        run: pnpm i --no-frozen-lockfile
+        run: pnpm install --frozen-lockfile
 
       - name: Test release scripts
         run: pnpm test:release-scripts
@@ -54,6 +54,17 @@ jobs:
 
       - name: Build components
         run: pnpm build
+
+      - name: Test Chat runtime
+        run: pnpm -F @opentiny/tiny-robot-chat test
+
+      - name: Type-check Playwright fixtures
+        run: |
+          pnpm -F tiny-robot-test type-check:ct
+          pnpm -F tiny-robot-test type-check:quick-assist
+
+      - name: Test QuickAssist public package
+        run: pnpm test:quick-assist-package
 
       - name: Test npm and pnpm package installation
         run: pnpm test:package-install

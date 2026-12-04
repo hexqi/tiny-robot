@@ -18,6 +18,20 @@ async function selectText(page: Page, text: string, dragging = false) {
   if (!dragging) await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointerup')))
 }
 
+async function expectBlockedActivation(page: Page) {
+  const button = page.locator(trigger)
+  await expect(button).toBeDisabled()
+  await button.focus()
+  await expect(button).toBeFocused()
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Space')
+  await button.evaluate((el) => (el as HTMLButtonElement).click())
+  await expect(page.locator(popover)).toHaveCount(0)
+  expect(await page.evaluate(() => window.qaRequests)).toHaveLength(0)
+  await page.keyboard.press('Escape')
+  await expect(page.locator(tooltip)).toHaveCount(0)
+}
+
 for (const entry of ['index', 'umd']) {
   test.describe(`${entry} selection limit`, () => {
     test.beforeEach(async ({ page }) => {
@@ -92,20 +106,36 @@ for (const entry of ['index', 'umd']) {
     })
 
     test('Unicode counts trim outer whitespace and retain internal spaces and newlines', async ({ page }) => {
-      await page.evaluate(() => window.qa.updateOptions({ selection: { maxTextLength: 6 } }))
+      await page.locator('#term').evaluate((el) => {
+        // Count the rendered line break in each browser's native selection.
+        el.style.whiteSpace = 'pre-wrap'
+        window.qa.updateOptions({ selection: { maxTextLength: 6 } })
+      })
       await selectText(page, ' \n字😀 空\n文\t ')
-      await expect(page.locator(trigger)).toBeEnabled()
+      const button = page.locator(trigger)
+      await expect(button).toBeEnabled()
       await selectText(page, ' \n字😀 空\n文本\t ')
-      await page.locator(trigger).focus()
+      await expect(button).toBeDisabled()
       await expect(page.locator(tooltip)).toHaveText('划词字数超出限制 7/6')
       await expect(page.locator(tooltip)).toBeVisible()
-      await page.keyboard.press('Enter')
-      await page.keyboard.press('Space')
-      await page.locator(trigger).evaluate((el) => (el as HTMLButtonElement).click())
+      await button.evaluate((el) => (el as HTMLButtonElement).click())
       await expect(page.locator(popover)).toHaveCount(0)
       expect(await page.evaluate(() => window.qaRequests)).toHaveLength(0)
-      await page.keyboard.press('Escape')
-      await expect(page.locator(tooltip)).toHaveCount(0)
+    })
+
+    test('over-limit DOM selection blocks keyboard activation when focused', async ({ page, browserName }) => {
+      test.skip(browserName === 'webkit', 'WebKit collapses the DOM selection when the trigger receives focus.')
+      await page.evaluate(() => window.qa.updateOptions({ selection: { maxTextLength: 3 } }))
+      await selectText(page, '四个文字')
+      await expectBlockedActivation(page)
+    })
+
+    test('over-limit external trigger blocks keyboard and programmatic activation', async ({ page }) => {
+      await page.evaluate(() => {
+        window.qa.updateOptions({ selection: { maxTextLength: 3 } })
+        window.qa.activate({ text: '四个文字', anchor: document.querySelector('#term')!, open: 'trigger' })
+      })
+      await expectBlockedActivation(page)
     })
 
     test('null removes both limits and restores default selection when omitted', async ({ page }) => {

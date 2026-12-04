@@ -2,6 +2,7 @@
 import { TinyButton, TinyModal } from '@opentiny/vue'
 import { ref } from 'vue'
 import type { SkillFileSwitchDecision } from './index.type'
+import { useSkillDialogAccessibility } from './useSkillDialogAccessibility'
 
 defineOptions({ name: 'SkillFileSwitchDialog' })
 
@@ -15,6 +16,8 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(true)
+const title = '未保存的修改'
+const modal = useSkillDialogAccessibility(() => title)
 
 const decide = (decision: SkillFileSwitchDecision) => {
   visible.value = false
@@ -24,8 +27,9 @@ const decide = (decision: SkillFileSwitchDecision) => {
 
 <template>
   <TinyModal
+    ref="modal"
     v-model="visible"
-    title="未保存的修改"
+    :title="title"
     width="min(560px, calc(100vw - 32px))"
     :show-footer="true"
     :show-close="true"

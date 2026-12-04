@@ -14,16 +14,6 @@ concurrency:
 jobs:
   # 构建组件
   build:
-    # 跳过不需要构建的 PR（仅检查 PR 标题）
-    if: |
-      !(
-        github.event_name == 'pull_request' && (
-          contains(github.event.pull_request.title, 'docs:') ||
-          contains(github.event.pull_request.title, 'chore: release') ||
-          startsWith(github.event.pull_request.title, 'v') ||
-          startsWith(github.event.pull_request.title, 'V')
-        )
-      )
     uses: ./.github/workflows/pr-ci-build.yml
     with:
       skip-playground: true
@@ -31,7 +21,7 @@ jobs:
   # 发布包预览（依赖构建，仅 PR 事件）
   publish-packages:
     needs: [build]
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.repository.fork
     uses: ./.github/workflows/pr-ci-publish-packages.yml
     with:
       pr-number: ${{ github.event.pull_request.number }}

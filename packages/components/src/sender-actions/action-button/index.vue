@@ -5,6 +5,8 @@ import type { ActionButtonProps } from '../types/common'
 import { normalizeTooltipContent } from '../utils/tooltip'
 import { toCssUnit } from '../../shared/utils'
 
+defineOptions({ name: 'TrActionButton' })
+
 const props = withDefaults(defineProps<ActionButtonProps>(), {
   disabled: false,
   active: false,

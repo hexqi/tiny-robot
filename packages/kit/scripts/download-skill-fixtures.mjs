@@ -13,11 +13,37 @@ const fixtures = [
     repo: 'openclaw/openclaw',
     commit: '58672075219d09495de6489ad0821d276ac84f13',
     sourcePath: 'skills/weather',
+    files: ['SKILL.md'],
   },
   {
     repo: 'vuejs-ai/skills',
     commit: 'b9d14d022da6a0a8bdcb824557f40bca6fbc1845',
     sourcePath: 'skills/vue-best-practices',
+    files: [
+      'SKILL.md',
+      'references/animation-class-based-technique.md',
+      'references/animation-state-driven-technique.md',
+      'references/component-async.md',
+      'references/component-data-flow.md',
+      'references/component-fallthrough-attrs.md',
+      'references/component-keep-alive.md',
+      'references/component-slots.md',
+      'references/component-suspense.md',
+      'references/component-teleport.md',
+      'references/component-transition-group.md',
+      'references/component-transition.md',
+      'references/composables.md',
+      'references/directives.md',
+      'references/perf-avoid-component-abstraction-in-lists.md',
+      'references/perf-v-once-v-memo-directives.md',
+      'references/perf-virtualize-large-lists.md',
+      'references/plugins.md',
+      'references/reactivity.md',
+      'references/render-functions.md',
+      'references/sfc.md',
+      'references/state-management.md',
+      'references/updated-hook-performance.md',
+    ],
   },
 ]
 
@@ -79,21 +105,6 @@ const fetchWithRetry = async (url, init, errorPrefix) => {
   throw lastError ?? new Error(`${errorPrefix} ${url}: retry budget exhausted`)
 }
 
-const fetchJson = async (url) => {
-  const response = await fetchWithRetry(
-    url,
-    {
-      headers: {
-        accept: 'application/vnd.github+json',
-        'user-agent': '@opentiny/tiny-robot-kit skill fixture downloader',
-      },
-    },
-    'Failed to fetch',
-  )
-
-  return response.json()
-}
-
 const fetchBytes = async (url) => {
   const response = await fetchWithRetry(
     url,
@@ -125,29 +136,13 @@ const hasCurrentFixture = async (fixture) => {
   }
 }
 
-const downloadDirectory = async (fixture, sourcePath, targetPath) => {
-  const url = new URL(`https://api.github.com/repos/${fixture.repo}/contents/${sourcePath}`)
-  url.searchParams.set('ref', fixture.commit)
-
-  const entries = await fetchJson(url)
-  if (!Array.isArray(entries)) {
-    throw new Error(`Expected directory listing for ${sourcePath}`)
-  }
-
-  for (const entry of entries) {
-    const entryTargetPath = join(targetPath, entry.name)
-
-    if (entry.type === 'dir') {
-      await downloadDirectory(fixture, entry.path, entryTargetPath)
-      continue
-    }
-
-    if (entry.type !== 'file' || !entry.download_url) {
-      continue
-    }
-
-    await mkdir(dirname(entryTargetPath), { recursive: true })
-    await writeFile(entryTargetPath, await fetchBytes(entry.download_url))
+const downloadFixture = async (fixture, targetPath) => {
+  // Use the pinned raw files directly so a cold cache does not need the anonymous GitHub Contents API quota.
+  const source = `https://raw.githubusercontent.com/${fixture.repo}/${fixture.commit}/${fixture.sourcePath}`
+  for (const file of fixture.files) {
+    const filePath = join(targetPath, file)
+    await mkdir(dirname(filePath), { recursive: true })
+    await writeFile(filePath, await fetchBytes(`${source}/${file}`))
   }
 }
 
@@ -162,7 +157,7 @@ for (const fixture of fixtures) {
   console.log(`Downloading skill fixture: ${fixture.sourcePath}@${fixture.commit}`)
   await rm(targetPath, { recursive: true, force: true })
   await mkdir(targetPath, { recursive: true })
-  await downloadDirectory(fixture, fixture.sourcePath, targetPath)
+  await downloadFixture(fixture, targetPath)
   await writeFile(
     getMarkerPath(targetPath),
     `${JSON.stringify(
