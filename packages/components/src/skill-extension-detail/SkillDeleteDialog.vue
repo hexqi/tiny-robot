@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { TinyButton, TinyModal } from '@opentiny/vue'
 import { ref } from 'vue'
+import { useSkillDialogAccessibility } from './useSkillDialogAccessibility'
 
 defineOptions({ name: 'SkillDeleteDialog' })
 
-defineProps<{
+const props = defineProps<{
   title: string
   message: string
 }>()
@@ -15,6 +16,7 @@ const emit = defineEmits<{
 }>()
 
 const visible = ref(true)
+const modal = useSkillDialogAccessibility(() => props.title)
 
 const cancel = () => {
   visible.value = false
@@ -29,6 +31,7 @@ const confirm = () => {
 
 <template>
   <TinyModal
+    ref="modal"
     v-model="visible"
     :title="title"
     width="min(560px, calc(100vw - 32px))"
