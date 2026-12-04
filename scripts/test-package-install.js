@@ -164,7 +164,7 @@ function assertInstalledManifests(consumerDirectory) {
   }
 }
 
-function installWith(packageManager, tarballs, peerDependencies, temporaryRoot) {
+export function installPackagedConsumer(packageManager, tarballs, peerDependencies, temporaryRoot) {
   const consumerDirectory = path.join(temporaryRoot, `${packageManager}-consumer`)
   const tarballDependencies = Object.fromEntries([...tarballs].map(([name, tarball]) => [name, `file:${tarball}`]))
   const dependencies = { ...tarballDependencies, ...peerDependencies }
@@ -191,22 +191,28 @@ function installWith(packageManager, tarballs, peerDependencies, temporaryRoot) 
   run(packageManager, args, { cwd: consumerDirectory })
   assertInstalledManifests(consumerDirectory)
   console.log(`${packageManager} installed all publish tarballs successfully`)
+  return consumerDirectory
+}
+
+export function prepareReleaseTarballs(rootDir, temporaryRoot) {
+  const stagingRoot = path.join(temporaryRoot, 'staging')
+  const tarballDirectory = path.join(temporaryRoot, 'tarballs')
+  fs.mkdirSync(stagingRoot)
+  fs.mkdirSync(tarballDirectory)
+  copyPublishPackages(rootDir, stagingRoot)
+  preparePublishPackages({ rootDir: stagingRoot })
+  const tarballs = packPublishPackages(stagingRoot, tarballDirectory)
+  const peers = collectPeerDependencies(readPublishPackages(stagingRoot), new Set(tarballs.keys()))
+  return { tarballs, peers }
 }
 
 function testPackageInstall({ rootDir = process.cwd() } = {}) {
   const temporaryRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'tiny-robot-package-install-'))
 
   try {
-    const stagingRoot = path.join(temporaryRoot, 'staging')
-    const tarballDirectory = path.join(temporaryRoot, 'tarballs')
-    fs.mkdirSync(stagingRoot)
-    fs.mkdirSync(tarballDirectory)
-    copyPublishPackages(rootDir, stagingRoot)
-    preparePublishPackages({ rootDir: stagingRoot })
-    const tarballs = packPublishPackages(stagingRoot, tarballDirectory)
-    const peers = collectPeerDependencies(readPublishPackages(stagingRoot), new Set(tarballs.keys()))
-    installWith('npm', tarballs, peers, temporaryRoot)
-    installWith('pnpm', tarballs, peers, temporaryRoot)
+    const { tarballs, peers } = prepareReleaseTarballs(rootDir, temporaryRoot)
+    installPackagedConsumer('npm', tarballs, peers, temporaryRoot)
+    installPackagedConsumer('pnpm', tarballs, peers, temporaryRoot)
   } finally {
     fs.rmSync(temporaryRoot, { recursive: true, force: true })
   }

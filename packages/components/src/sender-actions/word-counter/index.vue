@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useSenderContext } from '../../sender/context'
 
+defineOptions({ name: 'TrWordCounter' })
+
 const { characterCount, maxLength, isOverLimit, showWordLimit } = useSenderContext()
 
 const show = computed(() => showWordLimit.value && maxLength.value !== undefined)

@@ -6,6 +6,8 @@ import type { UploadButtonProps, UploadButtonEmits } from './index.type'
 import ActionButton from '../action-button/index.vue'
 import { IconImageUpload } from '@opentiny/tiny-robot-svgs'
 
+defineOptions({ name: 'TrUploadButton' })
+
 const props = withDefaults(defineProps<UploadButtonProps>(), {
   accept: '*',
   multiple: true,
