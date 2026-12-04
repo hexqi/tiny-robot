@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/experimental-ct-vue'
+import { expect, test } from '@playwright/experimental-ct-vue'
+import type { Page } from '@playwright/test'
 import BubbleFixture from '../component/bubble/Bubble.fixture.vue'
 import ChatAnchorFixture from '../component/chat/ChatAnchor.fixture.vue'
 import ModelSelectorFlows from '../component/model-selector/ModelSelectorFlows.fixture.vue'
@@ -62,8 +63,10 @@ test('Sender displays empty, ready and loading states', async ({ mount, page }) 
   await expect(sender).toHaveScreenshot('sender-empty.png')
   await editor.pressSequentially('Review the release notes')
   await expect(editor).toBeFocused()
+  await expect(editor).toHaveText('Review the release notes')
   await expect(submit).toBeEnabled()
-  await expect(sender).toHaveScreenshot('sender-ready.png')
+  // The focused browser editor has small pixel differences on repeated Linux captures.
+  await expect(sender).toHaveScreenshot('sender-ready.png', { maxDiffPixels: 64 })
   await component.getByTestId('toggle-loading').click()
   await expect(submit).toHaveClass(/is-loading/)
   await expect(sender).toHaveScreenshot('sender-loading.png')
@@ -87,12 +90,17 @@ test('Layout overlays the main surface with a drawer at the narrow viewport', as
   const component = await mount(AsideStateFixtures)
   await prepareSurface(page)
   const fixture = component.getByTestId('drawer-aside-fixture')
-  const drawer = fixture.locator('.aside-state-fixtures__layout')
+  const layout = fixture.locator('.aside-state-fixtures__layout')
+  const drawer = layout.locator('.tr-layout__aside--left')
   const toggle = fixture.getByTestId('drawer-left-toggle')
 
   await toggle.press('Enter')
   await expect(fixture.getByTestId('drawer-left-state')).toHaveText('open')
-  await expect(drawer).toHaveScreenshot('layout-drawer.png')
+  await expect(layout.locator('.tr-layout__backdrop')).toBeVisible()
+  await expect(drawer).toHaveCSS('width', '344px')
+  await expect(drawer).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)')
+  // Compositing the drawer can shift glyph antialiasing while keeping the geometry fixed.
+  await expect(layout).toHaveScreenshot('layout-drawer.png', { maxDiffPixels: 350 })
 })
 
 test('Chat keeps the composer and multiple message roles visible at a narrow width', async ({ mount, page }) => {

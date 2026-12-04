@@ -36,7 +36,6 @@ export default defineConfig(componentConfig, {
         colorScheme: 'light',
         locale: 'zh-CN',
         timezoneId: 'UTC',
-        reducedMotion: 'reduce',
       },
     },
   ],

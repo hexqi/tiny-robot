@@ -22,26 +22,26 @@ pnpm -F tiny-robot-test exec playwright test -c playwright-visual.config.ts --gr
 
 ## 已收录场景
 
-| 场景 | 截图与交互 |
-| --- | --- |
-| ModelSelector | 窄屏浅色/深色、选中与禁用选项、搜索焦点、Escape 恢复焦点 |
-| Sender | 空输入、可发送与加载、编辑器焦点、发送状态 |
-| Bubble | 窄内容区长 Markdown、代码区域键盘焦点与横向滚动 |
-| Layout | 窄屏抽屉、键盘触发和展开状态 |
-| Chat | 窄屏双角色消息与输入区 |
-| SkillExtensionDetail | 未保存文件切换弹窗、操作可用、视口约束和键盘放弃修改 |
-| QuickAssist | 原生拖选后的浅色/深色触发器与浮层、输入框焦点 |
+| 场景                 | 截图与交互                                               |
+| -------------------- | -------------------------------------------------------- |
+| ModelSelector        | 窄屏浅色/深色、选中与禁用选项、搜索焦点、Escape 恢复焦点 |
+| Sender               | 空输入、可发送与加载、编辑器焦点、发送状态               |
+| Bubble               | 窄内容区长 Markdown、代码区域键盘焦点与横向滚动          |
+| Layout               | 窄屏抽屉、键盘触发和展开状态                             |
+| Chat                 | 窄屏双角色消息与输入区                                   |
+| SkillExtensionDetail | 未保存文件切换弹窗、操作可用、视口约束和键盘放弃修改     |
+| QuickAssist          | 原生拖选后的浅色/深色触发器与浮层、输入框焦点            |
 
 ## 后续补齐的画面
 
 每个新增场景可以复用现有 fixture，并给稳定状态起一个独立的截图名。以下画面仍需在对应组件重构前补齐。
 
-| 区域 | 待补画面 |
-| --- | --- |
-| 容器与历史 | Container、Anchor、History、DropdownMenu、IconButton、Welcome 基态及常用展开/空态 |
+| 区域       | 待补画面                                                                                                                                                                                    |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 容器与历史 | Container、Anchor、History、DropdownMenu、IconButton、Welcome 基态及常用展开/空态                                                                                                           |
 | 附件与输入 | Attachments、DragOverlay、SenderCompat、Prompt/Prompts、SuggestionPills、SuggestionPillButton、SuggestionPopover 的基态、溢出和禁用态。补 Sender 操作按钮的可选插槽、按钮独立配置与计数边界 |
-| 消息与反馈 | BubbleList、BubbleProvider、反馈和富消息渲染器的空态、图片、错误、工具与聚焦态 |
-| 布局与主题 | LayoutAsideToggle、LayoutProxyScrollbar、ThemeProvider 的独立状态，以及浮窗拖拽后的定位和主题作用域 |
-| 扩展 | ExtensionManager、ExtensionCard、ExtensionCardGrid、McpServerPicker、McpAddForm、McpExtensionForm、McpExtensionDetail、SkillImportForm 的基态、弹层、校验和长内容 |
-| 子路径组件 | ActionGroup、ActionGroupItem、BasePopper、FlowLayoutButtons 的独立宿主画面 |
-| 占位项 | Conversations 目前是占位模板，待明确正式 UI 后选定场景 |
+| 消息与反馈 | BubbleList、BubbleProvider、反馈和富消息渲染器的空态、图片、错误、工具与聚焦态                                                                                                              |
+| 布局与主题 | LayoutAsideToggle、LayoutProxyScrollbar、ThemeProvider 的独立状态，以及浮窗拖拽后的定位和主题作用域                                                                                         |
+| 扩展       | ExtensionManager、ExtensionCard、ExtensionCardGrid、McpServerPicker、McpAddForm、McpExtensionForm、McpExtensionDetail、SkillImportForm 的基态、弹层、校验和长内容                           |
+| 子路径组件 | ActionGroup、ActionGroupItem、BasePopper、FlowLayoutButtons 的独立宿主画面                                                                                                                  |
+| 占位项     | Conversations 目前是占位模板，待明确正式 UI 后选定场景                                                                                                                                      |
