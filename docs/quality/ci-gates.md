@@ -12,6 +12,10 @@
 
 个人 fork 执行同一组质量检查。包预览发布由原仓库的 PR 工作流运行。
 
+## 浏览器兼容口径
+
+Firefox 和 WebKit 跑同一组附件、布局、发送与 QuickAssist 冒烟。Playwright WebKit 会在聚焦原生 QuickAssist 选择触发器时折叠 DOM 选区。该专项的 ESM 与 UMD 两个焦点用例留在 Chromium / Firefox 门禁，WebKit 仍验证原生选区的字数限制、禁用、程序调用与外部触发器的键盘操作。滚动条拖拽验证实际抑制文本选择并恢复宿主样式，WebKit 使用原生支持的 -webkit-user-select。
+
 ## 复核门禁
 
 1. 在隔离副本中替换一个 fixture 的视觉状态，使用 `--update-snapshots=none` 运行该场景。确认退出非零并产出差异证据。
