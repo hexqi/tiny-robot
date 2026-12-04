@@ -61,7 +61,7 @@ test('Sender displays empty, ready and loading states', async ({ mount, page }) 
 
   await expect(submit).toBeHidden()
   await expect(sender).toHaveScreenshot('sender-empty.png')
-  await editor.pressSequentially('Review the release notes')
+  await editor.fill('Review the release notes')
   await expect(editor).toBeFocused()
   await expect(editor).toHaveText('Review the release notes')
   await expect(submit).toBeEnabled()
