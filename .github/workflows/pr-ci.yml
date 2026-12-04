@@ -21,7 +21,7 @@ jobs:
   # 发布包预览（依赖构建，仅 PR 事件）
   publish-packages:
     needs: [build]
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !github.event.repository.fork
     uses: ./.github/workflows/pr-ci-publish-packages.yml
     with:
       pr-number: ${{ github.event.pull_request.number }}
