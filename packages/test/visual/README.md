@@ -4,7 +4,10 @@
 
 ## 运行和更新
 
-在仓库根目录安装锁定的依赖并运行 `pnpm build:components`。视觉测试使用 Playwright 1.62.0 的 Chromium Headless Shell，CI Linux 环境使用对应的 `mcr.microsoft.com/playwright:v1.62.0-noble` 镜像。快照路径包含操作系统和 CPU 架构，每个环境比较自己的基线。已验证的本机采集环境为 macOS 26.5.1 arm64。
+在仓库根目录安装锁定的依赖并运行 `pnpm build:components`。视觉测试使用 Playwright 1.62.0 的 Chromium Headless Shell。快照路径包含操作系统和 CPU 架构，每个环境比较自己的基线。
+
+- `darwin-arm64` 从 macOS 26.5.1 采集。
+- `linux-x64` 从 CI 的 `mcr.microsoft.com/playwright:v1.62.0-noble` 镜像采集。同一运行完成基准生成及只读复测，共 9 个场景和 13 张参考图。 [Linux 采集与复测](https://github.com/hexqi/tiny-robot/actions/runs/47392965341)
 
 ```sh
 pnpm -F tiny-robot-test exec playwright test -c playwright-visual.config.ts --update-snapshots=none
