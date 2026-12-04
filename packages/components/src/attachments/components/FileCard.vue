@@ -38,6 +38,7 @@ const cardClasses = computed(() => {
     baseClass,
     `tr-file-card--${props.file.fileType || 'other'}`,
     {
+      'tr-file-card--disabled': props.disabled,
       'tr-file-card--uploading': isUploading.value,
       'tr-file-card--error': isUploadFailed.value,
       'tr-file-card--success': isUploadSuccess.value,
@@ -64,7 +65,7 @@ const cardClasses = computed(() => {
         <img :src="file.url" :alt="file.name" class="tr-file-card__picture-img" />
 
         <!-- 预览遮罩 - 只有上传成功状态才显示 -->
-        <div v-if="isUploadSuccess" class="tr-file-card__picture-overlay">
+        <div v-if="isUploadSuccess && !disabled" class="tr-file-card__picture-overlay">
           <span class="tr-file-card__picture-overlay-text">预览</span>
         </div>
 
@@ -95,7 +96,7 @@ const cardClasses = computed(() => {
         <!-- 文件图标区域 -->
         <div
           class="tr-file-card__icon"
-          :class="{ 'tr-file-card__icon--clickable': isImage }"
+          :class="{ 'tr-file-card__icon--clickable': isImage && !disabled }"
           @click.stop="isImage ? handlePreview($event) : null"
         >
           <div class="tr-file-card__icon-wrapper">
@@ -149,7 +150,9 @@ const cardClasses = computed(() => {
                     <a
                       v-if="action.type === 'download'"
                       class="tr-file-card__action-btn--download"
-                      :href="file.url ?? 'javascript:void(0)'"
+                      :href="disabled ? undefined : (file.url ?? 'javascript:void(0)')"
+                      :role="disabled ? 'link' : undefined"
+                      :aria-disabled="disabled || undefined"
                       :target="file.url ? '_blank' : '_self'"
                       @click="handleCustomAction(action, $event)"
                     >
@@ -158,6 +161,7 @@ const cardClasses = computed(() => {
                     <button
                       v-else
                       :class="`tr-file-card__action-btn--${action.type}`"
+                      :disabled="disabled"
                       @click="handleCustomAction(action, $event)"
                     >
                       {{ action.label }}
@@ -174,7 +178,7 @@ const cardClasses = computed(() => {
               <!-- 失败状态 - 显示上传失败和重试 -->
               <div v-else-if="isUploadFailed" class="tr-file-card__status-error">
                 <span class="tr-file-card__error-text">上传失败</span>
-                <button class="tr-file-card__retry-btn" @click="handleRetry">重试</button>
+                <button class="tr-file-card__retry-btn" :disabled="disabled" @click="handleRetry">重试</button>
               </div>
             </div>
           </div>
@@ -223,6 +227,10 @@ const cardClasses = computed(() => {
     height: 60px;
     overflow: visible;
     cursor: pointer;
+
+    &.tr-file-card--disabled {
+      cursor: default;
+    }
   }
 
   &--uploading {
