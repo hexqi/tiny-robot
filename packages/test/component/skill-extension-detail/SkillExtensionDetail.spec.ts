@@ -247,7 +247,8 @@ test.describe('SkillExtensionDetail', () => {
     await detail.getByRole('textbox', { name: '源码编辑 SKILL.md' }).fill('Unsaved content')
     await detail.getByRole('button', { name: 'schema.md', exact: true }).click()
 
-    const dialog = page.getByRole('dialog')
+    const dialog = page.getByRole('dialog', { name: '未保存的修改' })
+    await expect(dialog).toHaveAttribute('aria-modal', 'true')
     const rect = await dialog.evaluate((element) => {
       const bounds = element.getBoundingClientRect()
       return { left: bounds.left, right: bounds.right }

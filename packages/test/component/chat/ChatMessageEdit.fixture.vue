@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import TrChat from '../../../chat/src/Chat.vue'
 import TrChatUI from '../../../chat/src/ChatUI.vue'
 import type {
@@ -11,7 +11,7 @@ import type {
   ChatUIOptions,
 } from '../../../chat/src/types'
 
-const props = defineProps<{ controlled?: boolean; conversationId?: string; rejectEdit?: boolean }>()
+const props = defineProps<{ controlled?: boolean; rejectEdit?: boolean }>()
 const messages: ChatMessageItem[] = [
   { id: 'u1', role: 'user', content: 'Original question', metadata: { id: 42 } },
   { id: 'a1', role: 'assistant', content: 'Answer' },
@@ -20,7 +20,7 @@ const capabilities = {
   u1: { canEdit: true, canRegenerate: false, turnState: 'completed' },
   a1: { canEdit: false, canRegenerate: true, turnState: 'completed' },
 } as const
-const activeId = computed(() => props.conversationId ?? 'first')
+const activeId = ref('first')
 const data = computed<ChatUIData>(() => ({
   conversation: { activeId: activeId.value },
   bubble: { messages, actions: capabilities },
@@ -75,6 +75,10 @@ const errorPayload = shallowRef<ChatRuntimeActionErrorPayload>()
       @regenerate-message="regeneratePayload = $event"
       @runtime-action-error="errorPayload = $event"
     />
+    <template v-if="controlled">
+      <button type="button" @click="activeId = 'first'">First conversation</button>
+      <button type="button" @click="activeId = 'second'">Second conversation</button>
+    </template>
     <button v-if="editPayload?.complete" type="button" @click="editPayload.complete(true)">Accept edit</button>
     <output data-testid="edit">{{ editPayload?.messageId }}:{{ editPayload?.text }}</output>
     <output data-testid="regenerate">{{ regeneratePayload?.messageId }}</output>

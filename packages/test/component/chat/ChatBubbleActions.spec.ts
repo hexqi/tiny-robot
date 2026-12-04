@@ -131,9 +131,9 @@ test('controlled edit ignores IME shortcuts and a late save acknowledgment from 
   await expect(component.getByTestId('edit')).toHaveText('u1:First edit')
   await expect(editor).toBeDisabled()
 
-  await component.update({ props: { conversationId: 'second' } })
+  await component.getByRole('button', { name: 'Second conversation' }).click()
   await expect(editor).toHaveCount(0)
-  await component.update({ props: { conversationId: 'first' } })
+  await component.getByRole('button', { name: 'First conversation' }).click()
   await edit.click()
   await editor.fill('Second edit')
   const accept = component.getByRole('button', { name: 'Accept edit' })

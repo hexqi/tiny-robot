@@ -21,6 +21,10 @@ const props = defineProps<GeminiComposerProps>()
 const modelOptions = computed<ModelSelectorOption[]>(() =>
   props.model.options.value.map((option) => ({ id: option.id, label: option.label, icon: option.icon })),
 )
+
+function handleSubmit(text: string, structuredData?: ChatStructuredData) {
+  props.submit({ text, structuredData })
+}
 </script>
 
 <template>
@@ -32,7 +36,7 @@ const modelOptions = computed<ModelSelectorOption[]>(() =>
     :disabled="disabled"
     :default-actions="{ submit: { disabled: submitDisabled } }"
     @update:model-value="setInputValue"
-    @submit="(text, structuredData) => submit({ text, structuredData })"
+    @submit="handleSubmit"
     @cancel="cancel"
     @clear="clear"
   >
