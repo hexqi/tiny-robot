@@ -443,6 +443,8 @@ test('changing the scroll root invalidates pending recovery and rebinds it to th
     el.querySelector<HTMLElement>('[data-testid="expand"]')!.click()
     el.querySelector<HTMLElement>('[data-testid="switch-root"]')!.click()
   })
+  // Wait for the destination's resize and scroll callbacks before simulating a reader moving up.
+  await settleRendererRecovery(second)
   await atBottom(second)
   await second.evaluate((el) => {
     el.scrollTop -= 200
