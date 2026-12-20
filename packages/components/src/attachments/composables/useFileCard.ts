@@ -51,6 +51,7 @@ export function useFileCard(props: FileCardProps, emit: FileCardEmits) {
    * 处理文件预览
    */
   const handlePreview = (event: MouseEvent) => {
+    if (props.disabled) return
     emit('preview', event, props.file)
   }
 
@@ -88,6 +89,7 @@ export function useFileCard(props: FileCardProps, emit: FileCardEmits) {
    * 处理上传重试
    */
   const handleRetry = () => {
+    if (props.disabled) return
     emit('retry', props.file)
   }
 
@@ -97,6 +99,10 @@ export function useFileCard(props: FileCardProps, emit: FileCardEmits) {
    */
   const handleCustomAction = (action: ActionButton, event: MouseEvent) => {
     event.stopPropagation()
+    if (props.disabled) {
+      event.preventDefault()
+      return
+    }
 
     if (action.handler) {
       action.handler(props.file)

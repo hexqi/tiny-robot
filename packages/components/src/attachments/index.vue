@@ -30,7 +30,14 @@ const fileList = ref<Attachment[]>(props.items || [])
 const { actualListType } = useListType(fileList, props.variant)
 
 // 图片预览逻辑
-const { handlePreview, renderPreview } = useImagePreview(fileList, emit, { enableDownload: true })
+const { handlePreview, renderPreview, close: closePreview } = useImagePreview(fileList, emit, { enableDownload: true })
+
+watch(
+  () => props.disabled,
+  (disabled) => {
+    if (disabled) closePreview()
+  },
+)
 
 // 移除文件
 function handleRemove(file: Attachment) {

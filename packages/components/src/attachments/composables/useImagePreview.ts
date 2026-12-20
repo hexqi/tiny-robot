@@ -91,6 +91,8 @@ export function useImagePreview(
     // 显示预览
     handlePreview: show,
 
+    close,
+
     // 渲染预览组件
     renderPreview,
   }
