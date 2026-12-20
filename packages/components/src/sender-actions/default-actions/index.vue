@@ -5,6 +5,8 @@ import { useClearButtonState } from '../clear-button/useClearButtonState'
 import ClearButton from '../clear-button/index.vue'
 import SubmitButton from '../submit-button/index.vue'
 
+defineOptions({ name: 'TrDefaultActionButtons' })
+
 const slots: Slots = useSlots()
 
 const { hasContent, loading, alwaysShowSubmit } = useSenderContext()

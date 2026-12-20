@@ -4,6 +4,8 @@ import { IconClose } from '@opentiny/tiny-robot-svgs'
 import ActionButton from '../action-button/index.vue'
 import { useClearButtonState } from './useClearButtonState'
 
+defineOptions({ name: 'TrClearButton' })
+
 const { clear } = useSenderContext()
 const { isDisabled, tooltip, tooltipPlacement, show } = useClearButtonState()
 
