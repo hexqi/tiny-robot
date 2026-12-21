@@ -1,0 +1,1 @@
+import{n as e}from"./index5-Dsz7NGue.js";function u(n){if(typeof n=="number")return`${n}px`;const r=n?.trim();return r?/^-?\d+(\.\d+)?$/.test(r)?`${r}px`:r:"0px"}let t=null;function i(){return t||(t=e()),{x:t.x,y:t.y}}export{u as e,i as s};
