@@ -1,3 +1,4 @@
+import { comparePixels } from './comparePixels'
 import { existsSync } from 'node:fs'
 import { expect, test as base, type Page } from '@playwright/test'
 import {
@@ -184,11 +185,8 @@ export async function runVisualScenario(
     info.annotations.push({ type: 'pending-baseline', description: snapshotName })
     return
   }
-  if (entry.captureTarget === 'page') {
-    await expect(page).toHaveScreenshot([entry.component, snapshotName])
-  } else {
-    await expect(page.getByTestId('visual-root')).toHaveScreenshot([entry.component, snapshotName])
-  }
+  const target = entry.captureTarget === 'page' ? page : page.getByTestId('visual-root')
+  await comparePixels(target, info, entry.component, snapshotName)
 }
 
 export function registerVisualGroup(group: VisualGroup): void {

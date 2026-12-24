@@ -50,6 +50,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
+  repeatEach: 3,
   workers: process.env.CI ? 4 : 3,
   outputDir: 'visual/test-results',
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'visual/playwright-report' }]],

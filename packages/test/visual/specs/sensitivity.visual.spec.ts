@@ -1,11 +1,14 @@
 import { runVisualScenario, test } from '../helpers/visualHarness'
 import { VISUAL_SCENARIOS } from '../scenarios'
 
-// Fork-only diagnostic. Leave screenshot failures uncaught so the actual CI gate is exercised.
+// Fork-only diagnostic. Compare all settings on identical pixels.
 const entry = VISUAL_SCENARIOS.find((item) => item.component === 'icon-button' && item.scenario === 'variants')!
 const root = '[data-testid="visual-root"]'
 const cases: Record<string, string> = { control: '' }
 for (const [name, gray, width, height] of [
+  ['gray254', 254, 1, 1],
+  ['gray253', 253, 1, 1],
+  ['gray252', 252, 1, 1],
   ['black', 0, 1, 1],
   ['gray230', 230, 1, 1],
   ['gray229', 229, 1, 1],
