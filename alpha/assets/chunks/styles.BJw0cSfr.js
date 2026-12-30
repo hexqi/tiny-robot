@@ -1,0 +1,8 @@
+const e=`.file-drop-target {
+  display: grid;
+  min-height: 180px;
+  place-items: center;
+  border: 1px dashed var(--vp-c-text-2);
+  border-radius: 8px;
+}
+`;export{e as default};

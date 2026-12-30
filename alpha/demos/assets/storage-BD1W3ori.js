@@ -1,0 +1,1 @@
+function a(){try{return{storage:window.localStorage,temporary:!1}}catch{const e=new Map;return{storage:{getItem:t=>e.get(t)??null,setItem:(t,r)=>{e.set(t,r)}},temporary:!0}}}const{storage:s,temporary:n}=a();export{s,n as t};

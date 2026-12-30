@@ -1,0 +1,1 @@
+/* empty css              */import{L as t,aD as o,u as a,aO as s}from"./index-DywcAgZG.js";import{_ as r}from"./_plugin-vue_export-helper-DlAUqK2U.js";const c={class:"chat-case-shell"},l=t({__name:"ChatDemoShell",setup(_){return(e,n)=>(o(),a("div",c,[s(e.$slots,"default",{},void 0,!0)]))}}),h=r(l,[["__scopeId","data-v-47a78269"]]);export{h as default};
